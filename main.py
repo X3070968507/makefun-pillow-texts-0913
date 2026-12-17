@@ -92,6 +92,35 @@ def self_check(entry):
     # mattress threat must be the closing beat.
     assert "into me" in entry, "pillow must be the thing spoken into"
     assert entry.endswith("telling the mattress."), entry
+    # The shipped line must be the auditable winner of the draft pool:
+    # present in CANDIDATES, top-ranked, and ahead by a clear margin
+    # rather than a tie broken by list order.
+    assert entry in CANDIDATES
+    assert ranked_candidates()[0] == entry, ranked_candidates()
+    scores = sorted((score_candidate(d) for d in CANDIDATES), reverse=True)
+    assert scores[0] > scores[1], scores
+    # Every draft must itself respect the gate, so a future swap could
+    # never silently ship an over-length or period-less text.
+    for draft in CANDIDATES:
+        assert 1 <= len(draft) <= MAX_CHARS, draft
+        assert "\n" not in draft and draft.strip() == draft
+        assert draft.endswith("."), draft
+    # Beat order tells the story left to right: timestamp, confession,
+    # ultimatum, threat. Scrambled beats would spoil the punchline.
+    positions = [entry.lower().find(beat) for beat in PILLOW_BEATS]
+    assert all(pos >= 0 for pos in positions), positions
+    assert positions == sorted(positions), positions
+    # Freshness guard: none of the well-worn sleep-joke words may creep
+    # back into the shipped line, and no links or shouting either.
+    lowered = entry.lower()
+    for cliche in CLICHES:
+        assert cliche not in lowered, cliche
+    assert "http" not in lowered and "www." not in lowered
+    assert entry == entry.capitalize() or entry[0].isupper()
+    assert "  " not in entry and entry.count(".") == 1
+    assert entry.count(",") == 2, entry
+    # Breathable text length: one thumb-typed message, not a paragraph.
+    assert 14 <= len(entry.split()) <= 24, len(entry.split())
     return True
 
 
